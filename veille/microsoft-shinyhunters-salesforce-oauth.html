@@ -100,7 +100,7 @@
 
     <h2>Mon analyse</h2>
     <p class="analyse-perso">
-      Ce qui m'a marqué, c'est que personne n'a cassé le MFA : l'employé a cliqué lui-même sur « Autoriser ». Ça m'a fait comprendre qu'un compte peut être protégé à la connexion et rester exposé à cause des applications qu'on lui laisse connecter. Pour un administrateur, cela veut dire qu'il faut tenir à jour la liste des applications autorisées, comme on tient une liste des comptes et des droits dans Active Directory. J'ai aussi retenu la prudence sur les chiffres : le « 1 000 organisations » vient du groupe d'attaquants, alors que les 700 et 200 viennent d'estimations de Google.
+      Dans ce cas, personne n'a cassé le MFA : l'employé a lui-même cliqué sur « Autoriser » après l'appel d'un faux support. Je comprends mieux la différence entre l'authentification (prouver qui on est) et l'autorisation (ce qu'une application a le droit de faire en notre nom) : une application autorisée garde son accès sans repasser par le MFA tant que son jeton est valide. En tant qu'administrateur, je dois donc tenir un inventaire des applications connectées, comme on tient la liste des comptes et des droits dans Active Directory, supprimer celles qui ne servent plus et savoir révoquer un jeton rapidement. Je note aussi que les chiffres n'ont pas le même niveau de confiance : les 1 000 organisations viennent des attaquants eux-mêmes, alors que les 700 et 200 viennent d'estimations de Google.
     </p>
 
     <div class="source-line">
