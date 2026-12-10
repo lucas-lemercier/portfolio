@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veille — Syncjacking dans Entra Connect — Lucas Lemercier</title>
+<meta name="description" content="Microsoft corrige le Syncjacking : un attaquant qui contrôle un compte Active Directory peut détourner l&#x27;appariement avec Entra ID et prendre un compte cloud administrateur.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas <span>Lemercier</span></a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../projets.html">Projets</a></li>
+        <li><a href="../competences.html">Compétences</a></li>
+        <li><a href="../veille.html" aria-current="page">Veille</a></li>
+        <li><a href="../parcours.html">Parcours BTS</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap veille-article">
+    <div class="tags">
+      <span class="tag">Sécurité des identités</span>
+      <span class="tag">Entra Connect</span>
+      <span class="tag">Active Directory</span>
+      <span class="tag">Identité hybride</span>
+    </div>
+
+    <h1>Syncjacking : détourner la synchronisation Active Directory pour prendre un compte administrateur Entra ID</h1>
+
+    <div class="veille-meta">
+      <div>Événement : <strong>Signalé en octobre 2022 · correctif du 8 décembre 2026</strong></div>
+      <div>Rédaction : <strong>9 décembre 2026</strong></div>
+      <div>Source : <strong>iTnews et The Hacker News (9 décembre 2026), billet de Semperis</strong></div>
+      <div>Criticité : <strong>Moyenne (prérequis élevés)</strong></div>
+    </div>
+
+    <h2>Résumé</h2>
+    <p>
+      Entra Connect synchronise les comptes de l'Active Directory local avec Entra ID, l'annuaire cloud de Microsoft. Pour relier un compte local à un compte cloud, il utilise un attribut d'appariement (le « hard match »). Le chercheur Tomer Nahum, de Semperis, a montré en 2022 qu'un attaquant contrôlant un compte local peut détourner cet appariement pour prendre le contrôle d'un compte cloud existant, y compris administrateur général. La technique s'appelle Syncjacking.
+    </p>
+    <p>
+      Microsoft avait d'abord jugé ce comportement « by design ». Le correctif de décembre 2026 (CVE-2026-20961, gravité « Important », CVSS 7,2) étend le blocage des appariements vers les comptes cloud sensibles. Aucune exploitation active n'est confirmée : Microsoft juge l'exploitation peu probable.
+    </p>
+
+    <h2>Lien avec le sujet de veille</h2>
+    <p>
+      Ce cas relie mon sujet à l'Active Directory vu en atelier : en environnement hybride, l'identité cloud hérite de la confiance accordée à l'annuaire local. Il n'y a ni phishing ni vol de jeton ici : c'est la chaîne de synchronisation elle-même qui sert de voie d'attaque, ce qui montre que la sécurité des identités passe aussi par les droits dans l'annuaire.
+    </p>
+
+    <h2>Du signalement au correctif</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">Octobre 2022</div>
+        <h4>Signalement à Microsoft</h4>
+        <p>Tomer Nahum (Semperis) signale la technique au MSRC. En novembre 2022, Microsoft met à jour ses recommandations de durcissement mais considère le comportement du hard match comme voulu (« by design »).</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Mai 2025 ou 13 janvier 2026</div>
+        <h4>Reconnaissance de la vulnérabilité</h4>
+        <p>Microsoft confirme une élévation de privilèges de gravité « Important ». Les sources divergent sur la date : iTnews, d'après Semperis, indique mai 2025, alors que la mise à jour du billet de Semperis indique le 13 janvier 2026.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">1er juin 2026</div>
+        <h4>Premier blocage côté Entra ID</h4>
+        <p>Entra ID bloque les appariements forcés vers les comptes cloud qui détiennent des rôles Entra.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">8 décembre 2026</div>
+        <h4>Correctif CVE-2026-20961</h4>
+        <p>Le blocage couvre aussi les comptes éligibles à un rôle Entra et les comptes déjà liés à un objet local. Les appariements rejetés apparaissent comme des erreurs de synchronisation « InvalidHardMatch ».</p>
+      </div>
+    </div>
+
+    <h2>Impact</h2>
+    <div class="note-box">
+      <strong>Mécanisme (billet de Semperis) :</strong> l'attaquant utilise un compte AD non synchronisé qu'il contrôle, y copie l'identifiant d'appariement (mS-DS-ConsistencyGuid) et le nom UPN d'un compte synchronisé, puis supprime ce dernier. À la synchronisation suivante, le compte cloud est relié au compte de l'attaquant ; la synchronisation des hachages de mots de passe, activée par défaut, remplace alors le mot de passe du compte cloud. Prérequis cités : droits d'écriture sur un compte non synchronisé et droit de suppression sur le compte synchronisé visé. <strong>Conséquences possibles (The Hacker News) :</strong> créer des comptes de secours, lire des données sensibles, modifier les paramètres de sécurité et verrouiller les vrais administrateurs. <strong>Confirmé :</strong> la CVE, sa gravité et le blocage dans Entra ID. <strong>Revendiqué par Semperis, non confirmé par Microsoft :</strong> l'efficacité de l'attaque malgré le durcissement de 2022 et le peu de traces laissées dans Entra ID. <strong>Limites :</strong> l'exploitation exige déjà des privilèges élevés sur l'AD local, aucune exploitation réelle n'est signalée, et Semperis, éditeur de produits de sécurité AD, présente sa propre solution de détection.
+    </div>
+
+    <h2>Mesures de protection recommandées</h2>
+    <ul>
+      <li>Surveiller les erreurs de synchronisation « InvalidHardMatch », qui signalent un appariement rejeté par la protection de Microsoft (recommandation citée par iTnews)</li>
+      <li>Limiter les droits d'écriture et de suppression sur les comptes synchronisés, vérifier les délégations sur les unités d'organisation et l'appartenance au groupe Account Operators (pistes du billet de Semperis)</li>
+      <li>Imposer le MFA à tous les comptes synchronisés, en priorité les comptes à privilèges, sans considérer que cela suffit (billet de Semperis)</li>
+      <li>Surveiller dans Entra ID la séquence « Change user password » suivie de « Update User » avec un nom d'affichage modifié (billet de Semperis)</li>
+      <li>Bonne pratique générale, non reprise des articles : utiliser pour l'administration d'Entra ID des comptes uniquement cloud, non synchronisés depuis l'AD local, et garder Entra Connect à jour</li>
+    </ul>
+
+    <h2>Lien avec les compétences SISR</h2>
+    <div class="tags">
+      <span class="tag">Administration d'Active Directory (droits et délégations)</span>
+      <span class="tag">Identité hybride AD et Entra ID</span>
+      <span class="tag">Administration par niveaux (tiering)</span>
+      <span class="tag">Supervision et journalisation</span>
+    </div>
+
+    <h2>Mon analyse</h2>
+    <p class="analyse-perso">
+      Ce cas m'intéresse parce qu'il touche ce que je fais en atelier avec Active Directory : un droit de modification mal délégué sur un compte local peut devenir un accès administrateur dans le cloud. Il n'y a ni phishing ni vol de jeton : c'est la chaîne de synchronisation elle-même qui sert de voie d'attaque. Je retiens que Microsoft a d'abord jugé le comportement « by design » avant de le corriger plus de quatre ans après le signalement, et que les sources ne donnent pas la même date de confirmation. Je reste prudent sur la gravité : il faut déjà de gros privilèges sur l'AD et aucune attaque réelle n'est signalée. La leçon pratique est de limiter les droits d'écriture et de suppression, de surveiller les erreurs InvalidHardMatch et de séparer les comptes d'administration cloud des comptes synchronisés.
+    </p>
+
+    <div class="source-line">
+      Sources :<br>
+      <a href="https://www.itnews.com.au/news/microsoft-fixes-by-design-entra-connect-syncjacking-flaw-from-2022-630996" target="_blank" rel="noopener">iTnews — « Microsoft fixes 'by design' Entra Connect SyncJacking flaw from 2022 », Juha Saarinen, 9 décembre 2026</a><br>
+      <a href="https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html" target="_blank" rel="noopener">The Hacker News — « Microsoft Patches Record 1,329 Security Flaws as Hackers Actively Exploit Two of Them », Ravie Lakshmanan, 9 décembre 2026</a><br>
+      <a href="https://www.semperis.com/blog/syncjacking-azure-ad-account-takeover/" target="_blank" rel="noopener">Semperis — billet sur le SyncJacking, Tomer Nahum (mis à jour le 13 janvier 2026)</a>
+    </div>
+
+    <a class="retour-veille" href="../veille.html">← Retour à la veille</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Lucas Lemercier</span>
+    <span>
+      <a href="mailto:lucas.lemercier07@gmail.com">lucas.lemercier07@gmail.com</a> ·
+      <a href="https://github.com/lucas-lemercier">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/lucas-lemercier07">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

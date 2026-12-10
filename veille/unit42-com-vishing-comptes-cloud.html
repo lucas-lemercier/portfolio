@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veille — Vishing des groupes Com et comptes cloud — Lucas Lemercier</title>
+<meta name="description" content="Unit 42 décrit des vagues de vishing menées par des groupes de la galaxie Com : faux support IT, vol de session et de MFA par AiTM, enrôlement d&#x27;un appareil MFA pirate puis extorsion.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Lucas <span>Lemercier</span></a>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="../index.html">Accueil</a></li>
+        <li><a href="../projets.html">Projets</a></li>
+        <li><a href="../competences.html">Compétences</a></li>
+        <li><a href="../veille.html" aria-current="page">Veille</a></li>
+        <li><a href="../parcours.html">Parcours BTS</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div class="wrap veille-article">
+    <div class="tags">
+      <span class="tag">Sécurité des identités</span>
+      <span class="tag">Vishing</span>
+      <span class="tag">AiTM</span>
+      <span class="tag">MFA</span>
+    </div>
+
+    <h1>Vishing : les groupes de la galaxie Com enrôlent leur propre appareil MFA et volent les données cloud</h1>
+
+    <div class="veille-meta">
+      <div>Événement : <strong>Août à octobre 2026 · rapport du 20 novembre</strong></div>
+      <div>Rédaction : <strong>9 décembre 2026</strong></div>
+      <div>Source : <strong>Unit 42 (20 novembre 2026), The Hacker News (25 novembre)</strong></div>
+      <div>Criticité : <strong>Élevée</strong></div>
+    </div>
+
+    <h2>Résumé</h2>
+    <p>
+      Le 20 novembre 2026, Unit 42 (Palo Alto Networks) a publié une analyse de vagues d'attaques de vishing menées depuis août 2026 par des acteurs affiliés à la galaxie « Com », dont le groupe ShinyHunters. Les cibles sont surtout des services financiers, des organisations de santé et des cabinets juridiques, principalement aux États-Unis, au Royaume-Uni et en Australie. The Hacker News a relayé l'étude le 25 novembre.
+    </p>
+    <p>
+      Le scénario est toujours le même : un appel d'un faux support informatique, un faux portail d'authentification adapté à l'organisation, le vol de la session et de la validation MFA en temps réel, puis l'enrôlement discret d'un appareil MFA contrôlé par l'attaquant. Les données de Microsoft 365 sont ensuite exfiltrées et la victime est contactée pour une extorsion, sans chiffrement de fichiers.
+    </p>
+
+    <h2>Lien avec le sujet de veille</h2>
+    <p>
+      Cette étude regroupe en une seule chaîne les mécanismes vus dans les fiches précédentes : vishing, vol de session par AiTM, jeton rejoué et persistance par manipulation du MFA. Elle montre qu'un MFA par notification ou code n'arrête pas un attaquant qui relaie la connexion en direct, et que la méthode d'authentification enregistrée est elle-même une cible.
+    </p>
+
+    <h2>Déroulé d'une intrusion</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">Étape 1</div>
+        <h4>Appel de vishing</h4>
+        <p>L'attaquant se fait passer pour le support IT et dirige la victime vers une page de phishing adaptée à son organisation. Les domaines imitent un portail SSO, un support ou une configuration de passkey (par exemple des noms de la forme mfaregister ou installpasskey), avec des sous-domaines éphémères.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Étape 2</div>
+        <h4>Vol de session par AiTM</h4>
+        <p>Un kit « adversary-in-the-middle » (Doko's Panel, partagé entre plusieurs acteurs) intercepte en temps réel les identifiants, la session et les validations MFA, sur postes comme sur téléphones personnels. Une variante cible Okta.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Étape 3</div>
+        <h4>Enrôlement d'un appareil MFA</h4>
+        <p>Un appareil non autorisé est enrôlé en quelques minutes. Le nom « Pixel 10a » revient sur plusieurs comptes compromis, mais Unit 42 précise que ce n'est pas un indicateur de compromission fiable à lui seul.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Étape 4</div>
+        <h4>Exfiltration</h4>
+        <p>Des scripts Python ou le SDK Microsoft Graph extraient boîtes mail, OneDrive et SharePoint. Les attaquants utilisent des proxys résidentiels et des VPN commerciaux, modifient les règles de messagerie et effacent les alertes de sécurité.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Étape 5</div>
+        <h4>Extorsion</h4>
+        <p>Messages Teams ou courriels internes envoyés depuis un compte compromis, qui renvoient vers un site de négociation hébergé sur Tor. Aucun chiffrement n'est nécessaire.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">Variantes</div>
+        <h4>Rejeu de jeton et extension piégée</h4>
+        <p>Pour un cluster (CL-CRI-1274), un jeton de session « rester connecté » est rejoué depuis une infrastructure proxy sans nouvelle demande de MFA. Un autre cluster (CL-CRI-1192) utilise une fausse extension « Google Chrome », installée à la main en mode développeur, qui vole les cookies d'authentification Microsoft et Google.</p>
+      </div>
+    </div>
+
+    <h2>Impact</h2>
+    <div class="note-box">
+      <strong>Observé par Unit 42 :</strong> les étapes d'intrusion, l'enrôlement MFA, l'exfiltration par Microsoft Graph, les messages d'extorsion et le comportement de l'extension. En août, les services financiers étaient visés environ deux fois plus que la santé ; la santé les a dépassés en septembre et reste première cible en octobre, à égalité avec la finance. La part des États-Unis passe de 95,3 % en août à 76,2 % en octobre, tandis que l'Australie monte à environ 13 %. <strong>Évalué :</strong> dans un cas, la capture de session est jugée « probablement réussie » ; l'attribution de l'extension au cluster CL-CRI-1192 est de confiance modérée. <strong>Limites :</strong> les pourcentages portent sur des domaines et sous-domaines suivis, pas sur des victimes confirmées, et aucun volume global n'est publié. Les regroupements d'acteurs sont des attributions de l'éditeur, et le recoupement avec le suivi de Google (UNC6671) n'est pas quantifié. Le rapport présente aussi des produits Palo Alto Networks.
+    </div>
+
+    <h2>Mesures de protection recommandées</h2>
+    <ul>
+      <li>Renforcer la vérification du help desk : ne jamais agir sur un appel entrant, rappeler le numéro officiel de l'utilisateur (recommandation d'Unit 42)</li>
+      <li>Migrer vers un MFA résistant au phishing (FIDO2, passkeys) et retirer les méthodes faibles (recommandation d'Unit 42)</li>
+      <li>Mettre en place une liste d'extensions de navigateur autorisées et bloquer l'installation en mode développeur (recommandation d'Unit 42)</li>
+      <li>Améliorer la visibilité sur les actions d'identité et alerter sur les exports de données non autorisés (recommandation d'Unit 42)</li>
+      <li>Pistes déduites des comportements décrits, non reprises du rapport : alerter sur tout nouvel enrôlement MFA, tout nouvel appareil, toute application OAuth non approuvée et toute modification de règle de messagerie</li>
+    </ul>
+
+    <h2>Lien avec les compétences SISR</h2>
+    <div class="tags">
+      <span class="tag">Gestion des identités et des accès</span>
+      <span class="tag">Support utilisateur et procédures help desk</span>
+      <span class="tag">Supervision et détection (SIEM)</span>
+      <span class="tag">Sécurisation des postes et navigateurs</span>
+    </div>
+
+    <h2>Mon analyse</h2>
+    <p class="analyse-perso">
+      Ce qui me frappe, c'est que ces attaquants n'ont plus besoin de chiffrer quoi que ce soit : voler les données de Microsoft 365 et menacer de les publier suffit. Le point faible exploité est le support : c'est la personne qui reçoit l'appel qui ouvre la porte, et une procédure simple, rappeler un numéro officiel, bloque l'attaque. Je retiens aussi qu'il faut surveiller l'ajout d'une méthode MFA ou d'un appareil, parce que c'est ce qui permet à l'attaquant de revenir après un changement de mot de passe, comme dans la campagne décrite par Huntress. Enfin, je garde en tête que les pourcentages d'Unit 42 portent sur des domaines suivis et non sur des victimes confirmées, et que l'éditeur vend aussi des produits de sécurité.
+    </p>
+
+    <div class="source-line">
+      Sources :<br>
+      <a href="https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/" target="_blank" rel="noopener">Unit 42 (Palo Alto Networks) — « Dialing for Data: Inside the Com's High-Profile Heists », 20 novembre 2026</a><br>
+      <a href="https://thehackernews.com/2026/11/com-affiliated-hackers-hijack-cloud.html" target="_blank" rel="noopener">The Hacker News — « Com-Affiliated Hackers Hijack Cloud Accounts via Vishing for Data Theft and Extortion », Ravie Lakshmanan, 25 novembre 2026</a>
+    </div>
+
+    <a class="retour-veille" href="../veille.html">← Retour à la veille</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Lucas Lemercier</span>
+    <span>
+      <a href="mailto:lucas.lemercier07@gmail.com">lucas.lemercier07@gmail.com</a> ·
+      <a href="https://github.com/lucas-lemercier">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/lucas-lemercier07">LinkedIn</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
