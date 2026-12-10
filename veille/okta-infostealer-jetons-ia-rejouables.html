@@ -105,7 +105,7 @@
 
     <h2>Mon analyse</h2>
     <p class="analyse-perso">
-      Ce que je retiens, c'est qu'un MFA, même solide, ne sert à rien si le jeton émis après la connexion est volé : l'attaquant n'a plus rien à contourner. Cela m'a fait comprendre pourquoi la durée de vie des sessions et la révocation comptent autant que le mot de passe. Je trouve aussi utile la prudence d'Okta sur ses propres chiffres : un seul dump, des jetons non expirés mais pas testés. J'ai donc évité d'écrire que « 1 843 comptes ont été piratés », ce qui serait faux. Pour mon métier, cela revient à penser à protéger les postes (les infostealers y naissent) autant que les comptes.
+      Je retiens qu'un MFA, même solide, ne protège plus rien si le jeton de session émis après la connexion est volé : l'attaquant n'a alors plus rien à contourner. Cela explique pourquoi la durée de vie des sessions, la liaison du jeton à l'appareil et la révocation rapide comptent autant que le mot de passe. J'apprécie la prudence d'Okta sur ses propres chiffres : il s'agit d'un seul dump, et les 1 843 jetons sont non expirés mais pas testés, donc je n'écris pas que 1 843 comptes ont été piratés. Côté métier, la défense commence aussi sur le poste, là où les infostealers s'installent : mises à jour, EDR et limitation des logiciels installables protègent les comptes. Les clés API de services d'IA sont enfin des identités comme les autres, à plafonner et à renouveler.
     </p>
 
     <div class="source-line">
