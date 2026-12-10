@@ -111,7 +111,7 @@
 
     <h2>Mon analyse</h2>
     <p class="analyse-perso">
-      Ce qui m'a le plus surpris, c'est le contraste entre le communiqué de Bercy, qui évoquait une attaque difficile à détecter, et l'ANSSI, qui dit qu'il n'y avait rien de sophistiqué. Le détail qui me parle le plus pour mon métier, c'est la réinitialisation du mot de passe qui n'a pas coupé la session : on pense avoir réagi, alors que l'attaquant continue. Dans un annuaire comme Active Directory ou Entra ID, cela revient à se demander ce qu'on fait des sessions et des jetons déjà émis quand on réinitialise un compte. Je retiens aussi de séparer ce qui est confirmé (678 000 personnes, rapport de l'ANSSI) de ce qui est revendiqué (les volumes de ZeroBytes).
+      Ce qui m'a le plus marqué, c'est le contraste entre le communiqué de Bercy, qui évoquait une attaque difficile à détecter, et le rapport de l'ANSSI, qui conclut que l'attaque n'était pas sophistiquée. Les failles sont ordinaires : des comptes volés par des infostealers sur des appareils non gérés, une double authentification absente sur certains portails et, surtout, un mot de passe réinitialisé sans couper la session, ce qui a laissé l'extraction se poursuivre. Pour mon métier, cela signifie qu'une réinitialisation de compte doit toujours s'accompagner de la révocation des sessions et des jetons, dans Active Directory comme dans Entra ID. Je retiens aussi de séparer ce qui est confirmé (678 000 personnes, constats de l'ANSSI) de ce qui est seulement revendiqué (les volumes annoncés par ZeroBytes).
     </p>
 
     <div class="source-line">
